@@ -109,6 +109,8 @@ function App() {
   const searchRef = useRef(null);
   const importInputRef = useRef(null);
   const [importMessage, setImportMessage] = useState("");
+  const [duplicateMessage, setDuplicateMessage] = useState("");
+  const todoRefs = useRef({});
   const [lastDeleted, setlastdeleted] = useState(null);
 
   const timeoutId = useRef(null);
@@ -190,20 +192,32 @@ function App() {
   const addTodo = (e) => {
     e.preventDefault();
 
-    if (input.trim()) {
-      setTodos([
-        ...todos,
-        {
-          id: Date.now(),
-          text: input.trim(),
-          completed: false,
-        },
-      ]);
+    const text = input.trim();
+    if (!text) return;
 
-      setInput("");
-      inputRef.current.focus();
+    const alreadyThere = todos.find(
+      (todo) =>
+        !todo.completed &&
+        todo.text.trim().toLowerCase() === text.toLowerCase()
+    );
+
+    if (alreadyThere) {
+      setDuplicateMessage("Already on the list.");
+      todoRefs.current[alreadyThere.id]?.focus();
+      return;
     }
+
+
+    setTodos([
+      ...todos,
+      { id: Date.now(), text, completed: false },
+    ]);
+
+    setInput("");
+    inputRef.current.focus();
   };
+
+
 
   const toggleTodo = (id) => {
     setTodos(
@@ -406,7 +420,10 @@ function App() {
           type="text"
           onKeyDown={handleInputKeyDown}
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(e) => {
+            setInput(e.target.value);
+            setDuplicateMessage("");
+          }}
           placeholder="Add a new task..."
           className="todo-input"
           aria-label="New task"
@@ -416,6 +433,12 @@ function App() {
           Add
         </button>
       </form>
+
+      {duplicateMessage && (
+        <p className="import-status" role="status">
+          {duplicateMessage}
+        </p>
+      )}
 
       <div className="todo-filters" role="group" aria-label="Filter todos">
         {[
@@ -466,6 +489,7 @@ function App() {
         {filteredTodos.map((todo) => (
           <li
             key={todo.id}
+            ref={(el) => { todoRefs.current[todo.id] = el; }}
             className={`todo-item ${todo.completed ? "completed" : ""}`}
             tabIndex={0}
             onKeyDown={(e) => {
