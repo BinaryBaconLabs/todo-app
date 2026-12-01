@@ -546,3 +546,37 @@ test('drops the undo bar five seconds after a delete', () => {
     jest.useRealTimers();
   }
 });
+test('does not add the same open todo twice', () => {
+  render(<App />);
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: 'buy milk' } });
+  fireEvent.submit(input.closest('form'));
+  fireEvent.change(input, { target: { value: 'buy milk' } });
+  fireEvent.submit(input.closest('form'));
+  expect(screen.getAllByText('buy milk')).toHaveLength(1);
+  expect(screen.getByText('Already on the list.')).toBeInTheDocument();
+});
+
+test('treats a different case as the same todo', () => {
+  render(<App />);
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: 'buy milk' } });
+  fireEvent.submit(input.closest('form'));
+  fireEvent.change(input, { target: { value: 'BUY MILK' } });
+  fireEvent.submit(input.closest('form'));
+  expect(screen.getAllByText('buy milk')).toHaveLength(1);
+  expect(screen.getByText('Already on the list.')).toBeInTheDocument();
+});
+
+test('allows the same text again after the old todo is completed', () => {
+  render(<App />);
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: 'buy milk' } });
+  fireEvent.submit(input.closest('form'));
+  fireEvent.click(screen.getByText('buy milk'));
+  fireEvent.change(input, { target: { value: 'buy milk' } });
+  fireEvent.submit(input.closest('form'));
+  expect(screen.getAllByText('buy milk')).toHaveLength(2);
+  expect(screen.queryByText('Already on the list.')).not.toBeInTheDocument();
+});
+

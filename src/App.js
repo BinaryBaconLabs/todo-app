@@ -207,7 +207,7 @@ function App() {
       return;
     }
 
-
+    setDuplicateMessage("");
     setTodos([
       ...todos,
       { id: Date.now(), text, completed: false },
@@ -216,8 +216,6 @@ function App() {
     setInput("");
     inputRef.current.focus();
   };
-
-
 
   const toggleTodo = (id) => {
     setTodos(

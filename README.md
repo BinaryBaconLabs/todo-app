@@ -8,6 +8,7 @@ A simple React-based Todo application.
 ## Features
 
 - Add new tasks
+- Warns you when you try to add a task that's already on the list.
 - Mark tasks as complete
 - Edit a task in place by double-clicking it
 - Delete tasks
