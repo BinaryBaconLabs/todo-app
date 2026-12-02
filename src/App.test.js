@@ -147,8 +147,6 @@ test('drops the undo bar five seconds after clearing completed todos', () => {
   }
 });
 
-test()
-
 test('counts the todos that are still open', () => {
   render(<App />);
   const input = screen.getByPlaceholderText(/Add a new task/i);

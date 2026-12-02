@@ -300,23 +300,25 @@ function App() {
       setlastdeleted(deletedTodos);
       clearTimeout(timeoutId.current);
       setUndoMessage(`Cleared ${deletedTodos.length} completed task(s)`);
-        timeoutId.current = setTimeout(() => {
-        setlastdeleted(null);
-        setUndoMessage("");
+      timeoutId.current = setTimeout(() => {
+      setlastdeleted(null);
+      setUndoMessage("");
       }, 5000);
     }
     setTodos(todos.filter((todo) => !todo.completed));
   };
 
-  const toggleAll = () => {
-    const allCompleted = filteredTodos.every((todo) => todo.completed);
-    const visibleIds = new Set(filteredTodos.map((todo) => todo.id));
-    setTodos((currentTodos) =>
-      currentTodos.map((todo) =>
-        visibleIds.has(todo.id) ? { ...todo, completed: !allCompleted } : todo,
-      ),
-    );
-  };
+ const toggleAll = () => {
+  const allCompleted = filteredTodos.every((todo) => todo.completed);
+  const visibleIds = new Set(filteredTodos.map((todo) => todo.id));
+  setTodos((currentTodos) =>
+    currentTodos.map((todo) =>
+      visibleIds.has(todo.id)
+        ? { ...todo, completed: !allCompleted }
+        : todo,
+    ),
+  );
+};
 
   const exportTodos = () => {
     const file = new Blob([JSON.stringify(todos, null, 2)], {
