@@ -110,6 +110,7 @@ function App() {
   const importInputRef = useRef(null);
   const [importMessage, setImportMessage] = useState("");
   const [lastDeleted, setlastdeleted] = useState(null);
+  const [undoMessage, setUndoMessage] = useState("");
 
   const timeoutId = useRef(null);
 
@@ -216,12 +217,13 @@ function App() {
   const undoDelete = () => {
     const prevoiusarray = [...todos];
 
-    const { todo, index } = lastDeleted;
-
-    prevoiusarray.splice(index, 0, todo);
+    lastDeleted.forEach(({ todo, index }) => {
+      prevoiusarray.splice(index, 0, todo);
+    });
 
     setTodos(prevoiusarray);
     setlastdeleted(null);
+    setUndoMessage("");
     clearTimeout(timeoutId.current);
   };
 
@@ -231,17 +233,20 @@ function App() {
     }
 
     const index = todos.findIndex((todo) => todo.id === id);
-
     const todo = todos[index];
 
-    setlastdeleted({ index, todo });
+    setlastdeleted([{ todo, index }]);
+
+    setUndoMessage(`Deleted "${todo.text}"`);
 
     timeoutId.current = setTimeout(() => {
       setlastdeleted(null);
+      setUndoMessage("");
     }, 5000);
 
     setTodos(todos.filter((todo) => todo.id !== id));
   };
+
   const moveTodo = (id, direction) => {
     setTodos((currentTodos) => {
       const currentIndex = currentTodos.findIndex((todo) => todo.id === id);
@@ -287,6 +292,19 @@ function App() {
   };
 
   const clearCompleted = () => {
+    const deletedTodos = todos
+      .map((todo, index) => ({ todo, index }))
+      .filter(({ todo }) => todo.completed);
+
+    if (deletedTodos.length > 0) {
+      setlastdeleted(deletedTodos);
+      clearTimeout(timeoutId.current);
+      setUndoMessage(`Cleared ${deletedTodos.length} completed task(s)`);
+        timeoutId.current = setTimeout(() => {
+        setlastdeleted(null);
+        setUndoMessage("");
+      }, 5000);
+    }
     setTodos(todos.filter((todo) => !todo.completed));
   };
 
@@ -295,9 +313,7 @@ function App() {
     const visibleIds = new Set(filteredTodos.map((todo) => todo.id));
     setTodos((currentTodos) =>
       currentTodos.map((todo) =>
-        visibleIds.has(todo.id)
-          ? { ...todo, completed: !allCompleted }
-          : todo,
+        visibleIds.has(todo.id) ? { ...todo, completed: !allCompleted } : todo,
       ),
     );
   };
@@ -457,7 +473,7 @@ function App() {
 
       {lastDeleted && (
         <div className="undo-bar" role="status">
-          <span>Deleted "{lastDeleted.todo.text}"</span>
+          <span>{undoMessage}</span>
           <button onClick={undoDelete}>Undo</button>
         </div>
       )}

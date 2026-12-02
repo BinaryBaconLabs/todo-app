@@ -76,18 +76,78 @@ test('renders todo app title', () => {
   expect(titleElement).toBeInTheDocument();
 });
 
-test('clears completed todos but keeps the open ones', () => {
+
+test('clears completed todos and restores them with Undo', () => {
   render(<App />);
+
   const input = screen.getByPlaceholderText(/Add a new task/i);
+
   fireEvent.change(input, { target: { value: 'water the plants' } });
   fireEvent.submit(input.closest('form'));
+
   fireEvent.change(input, { target: { value: 'take out the bins' } });
   fireEvent.submit(input.closest('form'));
+
+  fireEvent.change(input, { target: { value: 'read a book' } });
+  fireEvent.submit(input.closest('form'));
+
   fireEvent.click(screen.getByText('water the plants'));
+  fireEvent.click(screen.getByText('read a book'));
+
   fireEvent.click(screen.getByRole('button', { name: /clear completed/i }));
+
   expect(screen.queryByText('water the plants')).not.toBeInTheDocument();
+  expect(screen.queryByText('read a book')).not.toBeInTheDocument();
+
   expect(screen.getByText('take out the bins')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: /undo/i }));
+
+  const savedTodos = JSON.parse(window.localStorage.getItem('todos'));
+
+  expect(savedTodos.map((todo) => todo.text)).toEqual([
+    'water the plants',
+    'take out the bins',
+    'read a book',
+  ]);
 });
+
+test('drops the undo bar five seconds after clearing completed todos', () => {
+  jest.useFakeTimers();
+
+  try {
+    render(<App />);
+
+    const input = screen.getByPlaceholderText(/Add a new task/i);
+
+    fireEvent.change(input, {
+      target: { value: 'water the plants' },
+    });
+    fireEvent.submit(input.closest('form'));
+
+    fireEvent.click(screen.getByText('water the plants'));
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /clear completed/i })
+    );
+
+    expect(
+      screen.getByRole('button', { name: /undo/i })
+    ).toBeInTheDocument();
+
+    act(() => {
+      jest.advanceTimersByTime(5000);
+    });
+
+    expect(
+      screen.queryByRole('button', { name: /undo/i })
+    ).not.toBeInTheDocument();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test()
 
 test('counts the todos that are still open', () => {
   render(<App />);
