@@ -4,6 +4,15 @@ import "./App.css";
 const STORAGE_KEY = "todos";
 const THEME_STORAGE_KEY = "todo-app-theme";
 
+const SHORTCUTS = [
+  { key: "n", description: "Focus the new-task input" },
+  { key: "/", description: "Focus the search box" },
+  { key: "esc", description: "Clear search when focused, or cancel editing" },
+  { key: "x", description: "Toggle completion of the focused task" },
+  { key: "j", description: "Move the focused task down" },
+  { key: "k", description: "Move the focused task up" },
+];
+
 function isTodoArray(value) {
   return (
     Array.isArray(value) &&
@@ -113,6 +122,9 @@ function App() {
   const todoRefs = useRef({});
   const [lastDeleted, setlastdeleted] = useState(null);
   const [undoMessage, setUndoMessage] = useState("");
+  const [shortcutsPanelOpen, setShortcutsPanelOpen] = useState(false);
+  const shortcutsPanelRef = useRef(null);
+  const previouslyFocusedRef = useRef(null);
 
   const timeoutId = useRef(null);
 
@@ -134,9 +146,37 @@ function App() {
     }
   }, [theme]);
 
+  const openShortcuts = () => {
+    previouslyFocusedRef.current = document.activeElement;
+    setShortcutsPanelOpen(true);
+  };
+
+  const closeShortcuts = () => {
+    setShortcutsPanelOpen(false);
+  };
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.target.tagName === "INPUT") return;
+
+      if (e.key === "?") {
+        e.preventDefault();
+        if (shortcutsPanelOpen) {
+          closeShortcuts();
+        } else {
+          openShortcuts();
+        }
+        return;
+      }
+
+      if (shortcutsPanelOpen) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeShortcuts();
+        }
+        return;
+      }
+
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
       if (e.key === "/") {
         e.preventDefault();
@@ -151,7 +191,17 @@ function App() {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [shortcutsPanelOpen]);
+
+  useEffect(() => {
+    if (shortcutsPanelOpen) {
+      shortcutsPanelRef.current?.focus();
+    } else if (previouslyFocusedRef.current) {
+      const element = previouslyFocusedRef.current;
+      previouslyFocusedRef.current = null;
+      element.focus?.();
+    }
+  }, [shortcutsPanelOpen]);
 
   // Sync state to URL hash.
   useEffect(() => {
@@ -660,6 +710,13 @@ function App() {
           <button type="button" onClick={exportTodos} className="todo-data-btn">
             Export
           </button>
+          <button
+            type="button"
+            onClick={shortcutsPanelOpen ? closeShortcuts : openShortcuts}
+            className="todo-data-btn"
+          >
+            Shortcuts
+          </button>
         </div>
       </div>
 
@@ -673,6 +730,42 @@ function App() {
         <p className="empty" role="status">
           No tasks yet. Add one above!
         </p>
+      )}
+
+      {shortcutsPanelOpen && (
+        <>
+          <div
+            className="shortcuts-backdrop"
+            aria-hidden="true"
+            onClick={closeShortcuts}
+          />
+          <div
+            className="shortcuts-panel"
+            role="dialog"
+            aria-label="Keyboard shortcuts"
+            tabIndex={-1}
+            ref={shortcutsPanelRef}
+          >
+            <div className="shortcuts-header">
+              <h2>Keyboard shortcuts</h2>
+              <button
+                type="button"
+                className="shortcuts-close"
+                onClick={closeShortcuts}
+              >
+                Close
+              </button>
+            </div>
+            <ul className="shortcuts-list">
+              {SHORTCUTS.map((shortcut) => (
+                <li key={shortcut.key}>
+                  <span>{shortcut.description}</span>
+                  <kbd>{shortcut.key}</kbd>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
       )}
     </div>
   );

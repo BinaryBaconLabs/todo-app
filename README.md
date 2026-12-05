@@ -23,7 +23,7 @@ A simple React-based Todo application.
 - Todos are kept in local storage, so they survive a reload
 - Export the list as a JSON file and import it again later (a file that is not a todo list is ignored)
 - Dark mode toggle (follows the system setting on first visit)
-- Keyboard shortcuts: `n` focuses the input, `/` focuses the search box, `Escape` clears the search when focused, `x` completes the focused task
+- Keyboard shortcuts: `n` focuses the input, `/` focuses the search box, `Escape` clears the search when focused, `x` completes the focused task, `?` opens the keyboard shortcuts list
 - Clean and responsive UI
 
 ## Getting Started
