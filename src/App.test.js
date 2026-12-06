@@ -638,3 +638,24 @@ test('allows the same text again after the old todo is completed', () => {
   expect(screen.queryByText('Already on the list.')).not.toBeInTheDocument();
 });
 
+test('pressing ? opens the shortcuts panel', () => {
+  render(<App />);
+  fireEvent.keyDown(document, { key: '?' });
+  expect(screen.getByRole('dialog', { name: /keyboard shortcuts/i })).toBeInTheDocument();
+});
+
+test('Escape closes the shortcuts panel', () => {
+  render(<App />);
+  fireEvent.keyDown(document, { key: '?' });
+  expect(screen.getByRole('dialog', { name: /keyboard shortcuts/i })).toBeInTheDocument();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(screen.queryByRole('dialog', { name: /keyboard shortcuts/i })).not.toBeInTheDocument();
+});
+
+test('typing ? into the add input does not open the shortcuts panel', () => {
+  render(<App />);
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  input.focus();
+  fireEvent.keyDown(input, { key: '?' });
+  expect(screen.queryByRole('dialog', { name: /keyboard shortcuts/i })).not.toBeInTheDocument();
+});
