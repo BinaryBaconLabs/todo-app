@@ -514,3 +514,42 @@ mark.match {
     transition: none;
   }
 }
+
+/* Character limit input groups */
+.todo-input-group,
+.todo-edit-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+
+.todo-input-group {
+  flex: 1;
+}
+
+.todo-input-group .todo-input,
+.todo-edit-group .todo-edit-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.todo-edit-group {
+  flex: 1;
+}
+
+.character-counter {
+  align-self: flex-end;
+  flex: 0 0 auto;
+  color: var(--muted-text);
+  font-size: 11px;
+  line-height: 1.2;
+  padding-right: 2px;
+  cursor: default;
+  text-decoration: none;
+}
+
+.todo-item.completed .character-counter {
+  color: var(--muted-text);
+  text-decoration: none;
+}

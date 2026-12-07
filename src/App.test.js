@@ -6,6 +6,7 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
+
 test('edits a todo on double-click: Enter saves, Escape cancels', () => {
   render(<App />);
   const input = screen.getByPlaceholderText(/Add a new task/i);
@@ -658,4 +659,70 @@ test('typing ? into the add input does not open the shortcuts panel', () => {
   input.focus();
   fireEvent.keyDown(input, { key: '?' });
   expect(screen.queryByRole('dialog', { name: /keyboard shortcuts/i })).not.toBeInTheDocument();
+});
+
+describe("Todo character limit", () => {
+  test("Add input should restrict text to 200 characters", () => {
+    render(<App />);
+
+    const input = screen.getByRole("textbox", {
+      name: /new task/i,
+    });
+
+    expect(input).toHaveAttribute("maxLength", "200");
+
+    fireEvent.change(input, {
+      target: { value: "a".repeat(201) },
+    });
+
+    expect(input.value).toHaveLength(200);
+  });
+
+  test("Add character counter appears at 170 characters", () => {
+    render(<App />);
+
+    const input = screen.getByRole("textbox", {
+      name: /new task/i,
+    });
+
+    fireEvent.change(input, {
+      target: { value: "a".repeat(169) },
+    });
+
+    expect(screen.queryByText("169/200")).not.toBeInTheDocument();
+
+    fireEvent.change(input, {
+      target: { value: "a".repeat(170) },
+    });
+
+    expect(screen.getByText("170/200")).toBeInTheDocument();
+  });
+
+  test("Edit input should restrict text to 200 characters", () => {
+    render(<App />);
+
+    const input = screen.getByRole("textbox", {
+      name: /new task/i,
+    });
+
+    fireEvent.change(input, {
+      target: { value: "Sample task" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /add/i }));
+
+    fireEvent.doubleClick(screen.getByText("Sample task"));
+
+    const editInput = screen.getByRole("textbox", {
+      name: /edit task/i,
+    });
+
+    expect(editInput).toHaveAttribute("maxLength", "200");
+
+    fireEvent.change(editInput, {
+      target: { value: "a".repeat(201) },
+    });
+
+    expect(editInput.value).toHaveLength(200);
+  });
 });

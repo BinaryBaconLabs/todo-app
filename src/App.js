@@ -4,6 +4,9 @@ import "./App.css";
 const STORAGE_KEY = "todos";
 const THEME_STORAGE_KEY = "todo-app-theme";
 
+const MAX_TODO_LENGTH = 200;
+const COUNTER_THRESHOLD = 170;
+
 const SHORTCUTS = [
   { key: "n", description: "Focus the new-task input" },
   { key: "/", description: "Focus the search box" },
@@ -243,7 +246,7 @@ function App() {
   const addTodo = (e) => {
     e.preventDefault();
 
-    const text = input.trim();
+    const text = input.trim().slice(0, MAX_TODO_LENGTH);
     if (!text) return;
 
     const alreadyThere = todos.find(
@@ -341,7 +344,7 @@ function App() {
     if (e.key === "Escape") {
       setEditingId(null);
     } else if (e.key === "Enter") {
-      const text = editText.trim();
+const text = editText.trim().slice(0, MAX_TODO_LENGTH);
       if (text) {
         setTodos(
           todos.map((todo) => (todo.id === id ? { ...todo, text } : todo)),
@@ -481,20 +484,28 @@ function App() {
       </header>
 
       <form onSubmit={addTodo} className="todo-form">
-        <input
-          ref={inputRef}
-          type="text"
-          onKeyDown={handleInputKeyDown}
-          value={input}
-          onChange={(e) => {
-            setInput(e.target.value);
-            setDuplicateMessage("");
-          }}
-          placeholder="Add a new task..."
-          className="todo-input"
-          aria-label="New task"
-        />
+       <div className="todo-input-group">
+  <input
+    ref={inputRef}
+    type="text"
+    maxLength={MAX_TODO_LENGTH}
+    onKeyDown={handleInputKeyDown}
+    value={input}
+    onChange={(e) => {
+      setInput(e.target.value.slice(0, MAX_TODO_LENGTH));
+      setDuplicateMessage("");
+    }}
+    placeholder="Add a new task..."
+    className="todo-input"
+    aria-label="New task"
+  />
 
+  {input.length >= COUNTER_THRESHOLD && (
+    <span className="character-counter" aria-live="polite">
+      {input.length}/{MAX_TODO_LENGTH}
+    </span>
+  )}
+</div>
         <button type="submit" className="add-btn" disabled={!input.trim()}>
           Add
         </button>
@@ -574,15 +585,35 @@ function App() {
             }}
           >
             {editingId === todo.id ? (
-              <input
-                type="text"
-                className="todo-edit-input"
-                aria-label="Edit task"
-                value={editText}
-                autoFocus
-                onChange={(e) => setEditText(e.target.value)}
-                onKeyDown={(e) => handleEditKeyDown(e, todo.id)}
-              />
+              // <input
+              //   type="text"
+              //   className="todo-edit-input"
+              //   aria-label="Edit task"
+              //   value={editText}
+              //   autoFocus
+              //   onChange={(e) => setEditText(e.target.value)}
+              //   onKeyDown={(e) => handleEditKeyDown(e, todo.id)}
+              // />
+              <div className="todo-edit-group">
+  <input
+    type="text"
+    maxLength={MAX_TODO_LENGTH}
+    className="todo-edit-input"
+    aria-label="Edit task"
+    value={editText}
+    autoFocus
+    onChange={(e) =>
+      setEditText(e.target.value.slice(0, MAX_TODO_LENGTH))
+    }
+    onKeyDown={(e) => handleEditKeyDown(e, todo.id)}
+  />
+
+  {editText.length >= COUNTER_THRESHOLD && (
+    <span className="character-counter" aria-live="polite">
+      {editText.length}/{MAX_TODO_LENGTH}
+    </span>
+  )}
+</div>
             ) : (
               <span
                 onClick={() => toggleTodo(todo.id)}
