@@ -582,15 +582,6 @@ function App() {
             }}
           >
             {editingId === todo.id ? (
-              // <input
-              //   type="text"
-              //   className="todo-edit-input"
-              //   aria-label="Edit task"
-              //   value={editText}
-              //   autoFocus
-              //   onChange={(e) => setEditText(e.target.value)}
-              //   onKeyDown={(e) => handleEditKeyDown(e, todo.id)}
-              // />
               <div className="todo-edit-group">
                 <input
                   type="text"
