@@ -663,7 +663,9 @@ function App() {
         <div className="todo-footer-summary">
           {todos.length > 0 && (
             <p className="remaining">
-              {remaining} of {todos.length} remaining
+              {remaining === 0
+                ? "All done!"
+                : `${remaining} of ${todos.length} remaining`}
             </p>
           )}
 
