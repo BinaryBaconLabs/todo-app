@@ -638,6 +638,49 @@ test('allows the same text again after the old todo is completed', () => {
   expect(screen.queryByText('Already on the list.')).not.toBeInTheDocument();
 });
 
+test('pressing t toggles between light and dark themes', () => {
+  window.localStorage.setItem('todo-app-theme', 'light');
+  render(<App />);
+
+  expect(document.documentElement.dataset.theme).toBe('light');
+
+  fireEvent.keyDown(document, { key: 't' });
+
+  expect(document.documentElement.dataset.theme).toBe('dark');
+  expect(window.localStorage.getItem('todo-app-theme')).toBe('dark');
+
+  fireEvent.keyDown(document, { key: 't' });
+
+  expect(document.documentElement.dataset.theme).toBe('light');
+  expect(window.localStorage.getItem('todo-app-theme')).toBe('light');
+
+  window.localStorage.removeItem('todo-app-theme');
+});
+
+test('pressing t while typing in an input does not change the theme', () => {
+  window.localStorage.setItem('todo-app-theme', 'light');
+  render(<App />);
+
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  input.focus();
+
+  fireEvent.keyDown(input, { key: 't' });
+
+  expect(document.documentElement.dataset.theme).toBe('light');
+  expect(window.localStorage.getItem('todo-app-theme')).toBe('light');
+
+  window.localStorage.removeItem('todo-app-theme');
+});
+
+test('shows the theme toggle shortcut in the shortcuts panel', () => {
+  render(<App />);
+
+  fireEvent.keyDown(document, { key: '?' });
+
+  expect(screen.getByText('Toggle light and dark mode')).toBeInTheDocument();
+  expect(screen.getByText('t')).toBeInTheDocument();
+});
+
 test('pressing ? opens the shortcuts panel', () => {
   render(<App />);
   fireEvent.keyDown(document, { key: '?' });
