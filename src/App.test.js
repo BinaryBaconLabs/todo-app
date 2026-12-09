@@ -800,3 +800,19 @@ describe("Todo character limit", () => {
     expect(editInput.value).toHaveLength(200);
   });
 });
+test('shows how many todos Clear completed will remove', () => {
+  render(<App />);
+
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+
+  for (const text of ['first', 'second', 'third']) {
+    fireEvent.change(input, { target: { value: text } });
+    fireEvent.submit(input.closest('form'));
+  }
+
+  fireEvent.click(screen.getByText('first'));
+  expect(screen.getByRole('button', { name: /clear completed/i })).toHaveTextContent('Clear completed (1)');
+
+  fireEvent.click(screen.getByText('second'));
+  expect(screen.getByRole('button', { name: /clear completed/i })).toHaveTextContent('Clear completed (2)');
+});

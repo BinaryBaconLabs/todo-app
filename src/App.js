@@ -735,7 +735,7 @@ function App() {
               onClick={clearCompleted}
               className="clear-btn"
             >
-              Clear completed
+              Clear completed ({completed})
             </button>
           )}
         </div>
