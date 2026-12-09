@@ -530,6 +530,37 @@ test('clears search and keeps focus when Escape is pressed', () => {
   expect(searchInput).toHaveFocus();
 });
 
+test('shows a clear button that clears search and restores focus', () => {
+  render(<App />);
+
+  const searchInput = screen.getByRole('searchbox', {
+    name: 'Search tasks',
+  });
+
+  expect(
+    screen.queryByRole('button', { name: 'Clear search' }),
+  ).not.toBeInTheDocument();
+
+  fireEvent.change(searchInput, {
+    target: { value: 'hello' },
+  });
+
+  const clearButton = screen.getByRole('button', {
+    name: 'Clear search',
+  });
+
+  expect(searchInput).toHaveValue('hello');
+
+  fireEvent.click(clearButton);
+
+  expect(searchInput).toHaveValue('');
+  expect(searchInput).toHaveFocus();
+
+  expect(
+    screen.queryByRole('button', { name: 'Clear search' }),
+  ).not.toBeInTheDocument();
+});
+
 test('highlights the first case-insensitive search match and preserves the rest of the todo', () => {
   window.localStorage.clear();
   render(<App />);

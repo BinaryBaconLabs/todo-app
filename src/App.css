@@ -134,15 +134,26 @@ button:focus-visible {
   margin-bottom: 16px;
 }
 
-.search-input {
+.search-wrapper {
+  position: relative;
   flex: 1;
   min-width: 0;
-  padding: 8px 10px;
+}
+
+.search-input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 32px 8px 10px;
   border: 1px solid var(--input-border);
   border-radius: 6px;
   background: var(--surface);
   color: var(--text);
   font-size: 14px;
+}
+
+.search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .search-input::placeholder {
@@ -152,6 +163,24 @@ button:focus-visible {
 .search-input:focus {
   outline: none;
   border-color: #007bff;
+}
+
+.clear-search-btn {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--muted-text);
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.clear-search-btn:hover {
+  color: var(--text);
 }
 
 .filter-btn {
@@ -494,7 +523,7 @@ mark.match {
     flex-wrap: wrap;
   }
 
-  .search-input {
+  .search-wrapper {
     flex-basis: 100%;
   }
 

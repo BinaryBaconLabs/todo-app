@@ -527,21 +527,37 @@ function App() {
             )}
           </button>
         ))}
-        <input
-          type="search"
-          ref={searchRef}
-          className="search-input"
-          placeholder="Search tasks..."
-          aria-label="Search tasks"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              setQuery("");
-              searchRef.current.focus();
-            }
-          }}
-        />
+        <div className="search-wrapper">
+          <input
+            type="search"
+            ref={searchRef}
+            className="search-input"
+            placeholder="Search tasks..."
+            aria-label="Search tasks"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setQuery("");
+                searchRef.current.focus();
+              }
+            }}
+          />
+
+          {query !== "" && (
+            <button
+              type="button"
+              className="clear-search-btn"
+              aria-label="Clear search"
+              onClick={() => {
+                setQuery("");
+                searchRef.current.focus();
+              }}
+            >
+              ×
+            </button>
+          )}
+        </div>
       </div>
 
       {lastDeleted && (
@@ -555,7 +571,9 @@ function App() {
         {filteredTodos.map((todo) => (
           <li
             key={todo.id}
-            ref={(el) => { todoRefs.current[todo.id] = el; }}
+            ref={(el) => {
+              todoRefs.current[todo.id] = el;
+            }}
             className={`todo-item ${todo.completed ? "completed" : ""}`}
             tabIndex={0}
             onKeyDown={(e) => {
