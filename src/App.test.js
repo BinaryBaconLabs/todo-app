@@ -816,3 +816,44 @@ test('shows how many todos Clear completed will remove', () => {
   fireEvent.click(screen.getByText('second'));
   expect(screen.getByRole('button', { name: /clear completed/i })).toHaveTextContent('Clear completed (2)');
 });
+
+test("collapses repeated spaces when adding a todo", () => {
+  render(<App />);
+
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+
+  fireEvent.change(input, {
+    target: { value: "  Learn     React    JS  " },
+  });
+
+  fireEvent.submit(input.closest("form"));
+
+  expect(screen.getByText("Learn React JS")).toBeInTheDocument();
+});
+
+
+test("collapses repeated spaces when editing a todo", () => {
+  render(<App />);
+
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+
+  fireEvent.change(input, {
+    target: { value: "Learn React" },
+  });
+
+  fireEvent.submit(input.closest("form"));
+
+  const todo = screen.getByText("Learn React");
+
+  fireEvent.doubleClick(todo);
+
+  const editInput = screen.getByLabelText("Edit task");
+
+  fireEvent.change(editInput, {
+    target: { value: "  Learn     Node     JS  " },
+  });
+
+  fireEvent.keyDown(editInput, { key: "Enter" });
+
+  expect(screen.getByText("Learn Node JS")).toBeInTheDocument();
+});

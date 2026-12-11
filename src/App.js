@@ -259,7 +259,7 @@ function App() {
   const addTodo = (e) => {
     e.preventDefault();
 
-    const text = input.trim().slice(0, MAX_TODO_LENGTH);
+    const text = input.replace(/\s+/g, " ").trim().slice(0, MAX_TODO_LENGTH);
     if (!text) return;
 
     const alreadyThere = todos.find(
@@ -354,7 +354,7 @@ function App() {
     if (e.key === "Escape") {
       setEditingId(null);
     } else if (e.key === "Enter") {
-      const text = editText.trim().slice(0, MAX_TODO_LENGTH);
+      const text = editText.replace(/\s+/g, " ").trim().slice(0, MAX_TODO_LENGTH);
       if (text) {
         setTodos(
           todos.map((todo) => (todo.id === id ? { ...todo, text } : todo)),
