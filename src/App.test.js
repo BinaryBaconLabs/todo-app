@@ -159,6 +159,20 @@ test('counts the todos that are still open', () => {
   expect(screen.getByText('1 of 2 remaining')).toBeInTheDocument();
 });
 
+test('shows how many todos are open and completed in the footer', () => {
+  render(<App />);
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  ['Task A', 'Task B', 'Task C', 'Task D', 'Task E'].forEach((task) => {
+    fireEvent.change(input, { target: { value: task } });
+    fireEvent.submit(input.closest('form'));
+  });
+  expect(screen.getByText('5 open, 0 completed')).toBeInTheDocument();
+  fireEvent.click(screen.getByText('Task A'));
+  fireEvent.click(screen.getByText('Task B'));
+  expect(screen.getByText('3 open, 2 completed')).toBeInTheDocument();
+  expect(screen.getByText('3 of 5 remaining')).toBeInTheDocument();
+});
+
 test('shows all todos when the All filter is selected', () => {
   window.localStorage.clear();
   render(<App />);
