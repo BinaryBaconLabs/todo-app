@@ -381,6 +381,7 @@ function App() {
       }, 5000);
     }
     setTodos(todos.filter((todo) => !todo.completed));
+    inputRef.current?.focus();
   };
 
   const toggleAll = () => {

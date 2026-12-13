@@ -113,6 +113,18 @@ test('clears completed todos and restores them with Undo', () => {
   ]);
 });
 
+test('returns focus to the new todo input after clearing completed todos', () => {
+  render(<App />);
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: 'water the plants' } });
+  fireEvent.submit(input.closest('form'));
+  fireEvent.click(screen.getByText('water the plants'));
+  fireEvent.click(screen.getByRole('button', { name: /clear completed/i }));
+  expect(screen.queryByText('water the plants')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /clear completed/i })).not.toBeInTheDocument();
+  expect(input).toHaveFocus();
+});
+
 test('drops the undo bar five seconds after clearing completed todos', () => {
   jest.useFakeTimers();
 
