@@ -762,7 +762,12 @@ function App() {
           >
             Import
           </button>
-          <button type="button" onClick={exportTodos} className="todo-data-btn">
+          <button
+            type="button"
+            onClick={exportTodos}
+            className="todo-data-btn"
+            disabled={todos.length === 0}
+          >
             Export
           </button>
           <button

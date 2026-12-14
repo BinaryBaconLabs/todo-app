@@ -883,3 +883,17 @@ test("collapses repeated spaces when editing a todo", () => {
 
   expect(screen.getByText("Learn Node JS")).toBeInTheDocument();
 });
+
+test("disables Export when there are no todos", () => {
+  window.localStorage.clear();
+  render(<App />);
+
+  const exportButton = screen.getByRole("button", { name: "Export" });
+  expect(exportButton).toBeDisabled();
+
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: "First task" } });
+  fireEvent.submit(input.closest("form"));
+
+  expect(exportButton).toBeEnabled();
+});
