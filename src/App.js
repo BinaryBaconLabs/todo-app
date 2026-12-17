@@ -124,6 +124,7 @@ function App() {
   const [importMessage, setImportMessage] = useState("");
   const [duplicateMessage, setDuplicateMessage] = useState("");
   const todoRefs = useRef({});
+  const editInputRef = useRef(null);
   const [lastDeleted, setlastdeleted] = useState(null);
   const [undoMessage, setUndoMessage] = useState("");
   const [shortcutsPanelOpen, setShortcutsPanelOpen] = useState(false);
@@ -344,6 +345,12 @@ function App() {
       return reorderedTodos;
     });
   };
+
+  useEffect(() => {
+    if (editingId !== null) {
+      editInputRef.current?.select();
+    }
+  }, [editingId]);
 
   const startEditing = (todo) => {
     setEditingId(todo.id);
@@ -614,6 +621,7 @@ function App() {
             {editingId === todo.id ? (
               <div className="todo-edit-group">
                 <input
+                  ref={editInputRef}
                   type="text"
                   maxLength={MAX_TODO_LENGTH}
                   className="todo-edit-input"

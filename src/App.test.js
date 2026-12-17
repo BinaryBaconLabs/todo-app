@@ -27,6 +27,19 @@ test('edits a todo on double-click: Enter saves, Escape cancels', () => {
   expect(screen.queryByText('discard me')).not.toBeInTheDocument();
 });
 
+test('selects the todo text when entering edit mode', () => {
+  render(<App />);
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: 'select me' } });
+  fireEvent.submit(input.closest('form'));
+
+  fireEvent.doubleClick(screen.getByText('select me'));
+  const editInput = screen.getByRole('textbox', { name: /edit task/i });
+  expect(editInput).toHaveFocus();
+  expect(editInput.selectionStart).toBe(0);
+  expect(editInput.selectionEnd).toBe('select me'.length);
+});
+
 test('trims whitespace around a new todo', () => {
   render(<App />);
   const input = screen.getByPlaceholderText(/Add a new task/i);
