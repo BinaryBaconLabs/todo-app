@@ -6,6 +6,7 @@ Thanks for helping. Small pull requests are best; jarman reviews everything.
 
 - Node.js 20. Run `npm ci` (or `npm install`) and then `npm start`.
 - Tests: `npm test -- --watchAll=false`.
+- A production build (`npm run build`) should finish without warnings before you open a pull request.
 - No new runtime dependencies without an issue first.
 
 ## Issues and pull requests
