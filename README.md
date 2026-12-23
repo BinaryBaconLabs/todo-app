@@ -36,7 +36,8 @@ npm start
 ## Development
 
 Node 20 is what CI uses; with nvm, `nvm use` picks it up from `.nvmrc`. `npm install` then
-`npm start` for the dev server, `npm test` for the test suite.
+`npm start` for the dev server, `npm test` for the test suite. Use `npm ci` instead of
+`npm install` when you want exactly what `package-lock.json` pins, which is what CI does.
 
 ## CI and deploys
 
