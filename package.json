@@ -1,6 +1,9 @@
 {
   "name": "todo-app",
   "version": "0.6.0",
+  "engines": {
+    "node": ">=20"
+  },
   "private": true,
   "dependencies": {
     "@testing-library/jest-dom": "^5.17.0",
