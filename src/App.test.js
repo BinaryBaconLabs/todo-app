@@ -27,6 +27,34 @@ test('edits a todo on double-click: Enter saves, Escape cancels', () => {
   expect(screen.queryByText('discard me')).not.toBeInTheDocument();
 });
 
+test('saves an edited todo when the edit box loses focus', () => {
+  render(<App />);
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: 'buy mlk' } });
+  fireEvent.submit(input.closest('form'));
+
+  fireEvent.doubleClick(screen.getByText('buy mlk'));
+  const editInput = screen.getByRole('textbox', { name: /edit task/i });
+  fireEvent.change(editInput, { target: { value: 'buy milk' } });
+  fireEvent.blur(editInput);
+  expect(screen.getByText('buy milk')).toBeInTheDocument();
+});
+
+test('does not save on blur after Escape cancels editing', () => {
+  render(<App />);
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: 'buy milk' } });
+  fireEvent.submit(input.closest('form'));
+
+  fireEvent.doubleClick(screen.getByText('buy milk'));
+  const editInput = screen.getByRole('textbox', { name: /edit task/i });
+  fireEvent.change(editInput, { target: { value: 'discard me' } });
+  fireEvent.keyDown(editInput, { key: 'Escape' });
+  fireEvent.blur(editInput);
+  expect(screen.getByText('buy milk')).toBeInTheDocument();
+  expect(screen.queryByText('discard me')).not.toBeInTheDocument();
+});
+
 test('selects the todo text when entering edit mode', () => {
   render(<App />);
   const input = screen.getByPlaceholderText(/Add a new task/i);

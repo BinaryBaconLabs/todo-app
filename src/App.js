@@ -125,6 +125,7 @@ function App() {
   const [duplicateMessage, setDuplicateMessage] = useState("");
   const todoRefs = useRef({});
   const editInputRef = useRef(null);
+    const editingIdRef = useRef(null);
   const [lastDeleted, setlastdeleted] = useState(null);
   const [undoMessage, setUndoMessage] = useState("");
   const [shortcutsPanelOpen, setShortcutsPanelOpen] = useState(false);
@@ -353,14 +354,17 @@ function App() {
   }, [editingId]);
 
   const startEditing = (todo) => {
+    editingIdRef.current = todo.id;
     setEditingId(todo.id);
     setEditText(todo.text);
   };
 
-  const handleEditKeyDown = (e, id) => {
-    if (e.key === "Escape") {
-      setEditingId(null);
-    } else if (e.key === "Enter") {
+  const finishEditing = (id, save) => {
+    if (editingIdRef.current !== id) {
+      return;
+    }
+    editingIdRef.current = null;
+    if (save) {
       const text = editText.replace(/\s+/g, " ").trim().slice(0, MAX_TODO_LENGTH);
       if (text) {
         setTodos(
@@ -369,7 +373,15 @@ function App() {
       } else {
         deleteTodo(id);
       }
-      setEditingId(null);
+    }
+    setEditingId(null);
+  };
+
+  const handleEditKeyDown = (e, id) => {
+    if (e.key === "Escape") {
+      finishEditing(id, false);
+    } else if (e.key === "Enter") {
+      finishEditing(id, true);
     }
   };
 
@@ -632,6 +644,7 @@ function App() {
                     setEditText(e.target.value.slice(0, MAX_TODO_LENGTH))
                   }
                   onKeyDown={(e) => handleEditKeyDown(e, todo.id)}
+                  onBlur={() => finishEditing(todo.id, true)}
                 />
 
                 {editText.length >= COUNTER_THRESHOLD && (
