@@ -910,3 +910,22 @@ test("disables Export when there are no todos", () => {
 
   expect(exportButton).toBeEnabled();
 });
+
+test("shows how many todos Export will write in its tooltip", () => {
+  window.localStorage.clear();
+  render(<App />);
+
+  const exportButton = screen.getByRole("button", { name: "Export" });
+  expect(exportButton).toHaveAttribute("title", "Export 0 todos");
+
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: "First task" } });
+  fireEvent.submit(input.closest("form"));
+  expect(exportButton).toHaveAttribute("title", "Export 1 todo");
+
+  fireEvent.change(input, { target: { value: "Second task" } });
+  fireEvent.submit(input.closest("form"));
+  fireEvent.change(input, { target: { value: "Third task" } });
+  fireEvent.submit(input.closest("form"));
+  expect(exportButton).toHaveAttribute("title", "Export 3 todos");
+});
