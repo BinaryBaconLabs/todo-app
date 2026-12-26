@@ -14,6 +14,7 @@ const SHORTCUTS = [
   { key: "x", description: "Toggle completion of the focused task" },
   { key: "j", description: "Move the focused task down" },
   { key: "k", description: "Move the focused task up" },
+  { key: "d", description: "Delete the focused task" },
   { key: "t", description: "Toggle light and dark mode" },
 ];
 
@@ -627,6 +628,13 @@ function App() {
               } else if (e.key === "k") {
                 e.preventDefault();
                 moveTodo(todo.id, -1);
+              } else if (e.key === "d" && !e.repeat) {
+                e.preventDefault();
+                const neighbor =
+                  e.currentTarget.nextElementSibling ||
+                  e.currentTarget.previousElementSibling;
+                deleteTodo(todo.id);
+                (neighbor || inputRef.current).focus();
               }
             }}
           >

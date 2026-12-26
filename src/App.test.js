@@ -938,3 +938,37 @@ test("disables Export when there are no todos", () => {
 
   expect(exportButton).toBeEnabled();
 });
+
+test("deletes the focused todo with d and restores it with Undo", () => {
+  window.localStorage.clear();
+  render(<App />);
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+
+  ["First task", "Second task"].forEach((text) => {
+    fireEvent.change(input, { target: { value: text } });
+    fireEvent.submit(input.closest("form"));
+  });
+
+  const first = screen.getByText("First task").closest("li");
+  const second = screen.getByText("Second task").closest("li");
+
+  first.focus();
+  fireEvent.keyDown(first, { key: "d", repeat: true });
+  fireEvent.keyDown(first, { key: "d", ctrlKey: true });
+  fireEvent.keyDown(screen.getByLabelText("Delete First task"), { key: "d" });
+  expect(screen.getByText("First task")).toBeInTheDocument();
+
+  fireEvent.keyDown(first, { key: "d" });
+  expect(screen.queryByText("First task")).not.toBeInTheDocument();
+  expect(second).toHaveFocus();
+
+  fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+  expect(
+    screen.getAllByRole("listitem").map((item) => item.querySelector("span").textContent),
+  ).toEqual(["First task", "Second task"]);
+
+  fireEvent.keyDown(second, { key: "d" });
+  fireEvent.keyDown(screen.getByText("First task").closest("li"), { key: "d" });
+  expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  expect(input).toHaveFocus();
+});
