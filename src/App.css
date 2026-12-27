@@ -139,6 +139,12 @@ button:focus-visible {
   flex: 1;
   min-width: 0;
 }
+.search-count {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted-text);
+  font-size: 12px;
+}
 
 .search-input {
   width: 100%;

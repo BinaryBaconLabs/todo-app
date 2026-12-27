@@ -484,13 +484,14 @@ function App() {
       </>
     );
   };
-  const filteredTodos = todos
-    .filter((todo) => {
-      if (filter === "active") return !todo.completed;
-      if (filter === "completed") return todo.completed;
-      return true;
-    })
-    .filter((todo) => todo.text.toLowerCase().includes(needle));
+  const filterTodos = todos.filter((todo) => {
+    if (filter === "active") return !todo.completed;
+    if (filter === "completed") return todo.completed;
+    return true;
+  });
+  const filteredTodos = filterTodos.filter((todo) =>
+    todo.text.toLowerCase().includes(needle),
+  );
 
   return (
     <div className="app">
@@ -596,6 +597,11 @@ function App() {
             >
               ×
             </button>
+          )}
+          {query !== "" && (
+            <span className="search-count" aria-live="polite">
+              {filteredTodos.length} of {filterTodos.length} task{filterTodos.length === 1 ? "" : "s"} match
+            </span>
           )}
         </div>
       </div>

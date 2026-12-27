@@ -972,3 +972,29 @@ test("deletes the focused todo with d and restores it with Undo", () => {
   expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   expect(input).toHaveFocus();
 });
+
+test('shows how many todos match the search', () => {
+  window.localStorage.setItem(
+    'todos',
+    JSON.stringify([
+      { id: 1, text: 'Buy milk', completed: false },
+      { id: 2, text: 'Milk the cat', completed: false },
+      { id: 3, text: 'Read a book', completed: false },
+      { id: 4, text: 'Write a note', completed: false },
+      { id: 5, text: 'Call Sam', completed: false },
+      { id: 6, text: 'Plan dinner', completed: false },
+      { id: 7, text: 'Walk the dog', completed: false },
+    ]),
+  );
+  render(<App />);
+
+  const searchInput = screen.getByRole('searchbox', { name: 'Search tasks' });
+  expect(screen.queryByText('2 of 7 tasks match')).not.toBeInTheDocument();
+
+  fireEvent.change(searchInput, { target: { value: 'milk' } });
+
+  expect(screen.getByText('2 of 7 tasks match')).toBeInTheDocument();
+
+  fireEvent.change(searchInput, { target: { value: '' } });
+  expect(screen.queryByText('2 of 7 tasks match')).not.toBeInTheDocument();
+});
