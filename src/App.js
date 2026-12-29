@@ -14,6 +14,7 @@ const SHORTCUTS = [
   { key: "x", description: "Toggle completion of the focused task" },
   { key: "j", description: "Move the focused task down" },
   { key: "k", description: "Move the focused task up" },
+  { key: "d", description: "Delete the focused task" },
   { key: "t", description: "Toggle light and dark mode" },
 ];
 
@@ -125,6 +126,7 @@ function App() {
   const [duplicateMessage, setDuplicateMessage] = useState("");
   const todoRefs = useRef({});
   const editInputRef = useRef(null);
+    const editingIdRef = useRef(null);
   const [lastDeleted, setlastdeleted] = useState(null);
   const [undoMessage, setUndoMessage] = useState("");
   const [shortcutsPanelOpen, setShortcutsPanelOpen] = useState(false);
@@ -353,14 +355,17 @@ function App() {
   }, [editingId]);
 
   const startEditing = (todo) => {
+    editingIdRef.current = todo.id;
     setEditingId(todo.id);
     setEditText(todo.text);
   };
 
-  const handleEditKeyDown = (e, id) => {
-    if (e.key === "Escape") {
-      setEditingId(null);
-    } else if (e.key === "Enter") {
+  const finishEditing = (id, save) => {
+    if (editingIdRef.current !== id) {
+      return;
+    }
+    editingIdRef.current = null;
+    if (save) {
       const text = editText.replace(/\s+/g, " ").trim().slice(0, MAX_TODO_LENGTH);
       if (text) {
         setTodos(
@@ -369,7 +374,15 @@ function App() {
       } else {
         deleteTodo(id);
       }
-      setEditingId(null);
+    }
+    setEditingId(null);
+  };
+
+  const handleEditKeyDown = (e, id) => {
+    if (e.key === "Escape") {
+      finishEditing(id, false);
+    } else if (e.key === "Enter") {
+      finishEditing(id, true);
     }
   };
 
@@ -471,13 +484,14 @@ function App() {
       </>
     );
   };
-  const filteredTodos = todos
-    .filter((todo) => {
-      if (filter === "active") return !todo.completed;
-      if (filter === "completed") return todo.completed;
-      return true;
-    })
-    .filter((todo) => todo.text.toLowerCase().includes(needle));
+  const todosMatchingFilter = todos.filter((todo) => {
+    if (filter === "active") return !todo.completed;
+    if (filter === "completed") return todo.completed;
+    return true;
+  });
+  const filteredTodos = todosMatchingFilter.filter((todo) =>
+    todo.text.toLowerCase().includes(needle),
+  );
 
   return (
     <div className="app">
@@ -555,34 +569,41 @@ function App() {
           </button>
         ))}
         <div className="search-wrapper">
-          <input
-            type="search"
-            ref={searchRef}
-            className="search-input"
-            placeholder="Search tasks..."
-            aria-label="Search tasks"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                setQuery("");
-                searchRef.current.focus();
-              }
-            }}
-          />
-
-          {query !== "" && (
-            <button
-              type="button"
-              className="clear-search-btn"
-              aria-label="Clear search"
-              onClick={() => {
-                setQuery("");
-                searchRef.current.focus();
+          <div style={{ position: "relative" }}>
+            <input
+              type="search"
+              ref={searchRef}
+              className="search-input"
+              placeholder="Search tasks..."
+              aria-label="Search tasks"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setQuery("");
+                  searchRef.current.focus();
+                }
               }}
-            >
-              ×
-            </button>
+            />
+
+            {query !== "" && (
+              <button
+                type="button"
+                className="clear-search-btn"
+                aria-label="Clear search"
+                onClick={() => {
+                  setQuery("");
+                  searchRef.current.focus();
+                }}
+              >
+                ×
+              </button>
+            )}
+          </div>
+          {query.trim() !== "" && (
+            <p className="search-match-count">
+              {filteredTodos.length} of {todosMatchingFilter.length} tasks match
+            </p>
           )}
         </div>
       </div>
@@ -615,6 +636,13 @@ function App() {
               } else if (e.key === "k") {
                 e.preventDefault();
                 moveTodo(todo.id, -1);
+              } else if (e.key === "d" && !e.repeat) {
+                e.preventDefault();
+                const neighbor =
+                  e.currentTarget.nextElementSibling ||
+                  e.currentTarget.previousElementSibling;
+                deleteTodo(todo.id);
+                (neighbor || inputRef.current).focus();
               }
             }}
           >
@@ -632,6 +660,7 @@ function App() {
                     setEditText(e.target.value.slice(0, MAX_TODO_LENGTH))
                   }
                   onKeyDown={(e) => handleEditKeyDown(e, todo.id)}
+                  onBlur={() => finishEditing(todo.id, true)}
                 />
 
                 {editText.length >= COUNTER_THRESHOLD && (
@@ -706,6 +735,12 @@ function App() {
         ))}
       </ul>
 
+      {todos.length === 0 && (
+        <p className="empty" role="status">
+          No tasks yet. Add one above.
+        </p>
+      )}
+
       {todos.length > 0 && filteredTodos.length === 0 && (
         <p className="empty" role="status">
           {query.trim()
@@ -775,6 +810,7 @@ function App() {
             onClick={exportTodos}
             className="todo-data-btn"
             disabled={todos.length === 0}
+            title={`Export ${todos.length} todo${todos.length === 1 ? "" : "s"}`}
           >
             Export
           </button>
@@ -791,12 +827,6 @@ function App() {
       {importMessage && (
         <p className="import-status" role="status">
           {importMessage}
-        </p>
-      )}
-
-      {todos.length === 0 && (
-        <p className="empty" role="status">
-          No tasks yet. Add one above!
         </p>
       )}
 

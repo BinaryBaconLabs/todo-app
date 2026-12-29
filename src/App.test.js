@@ -27,6 +27,34 @@ test('edits a todo on double-click: Enter saves, Escape cancels', () => {
   expect(screen.queryByText('discard me')).not.toBeInTheDocument();
 });
 
+test('saves an edited todo when the edit box loses focus', () => {
+  render(<App />);
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: 'buy mlk' } });
+  fireEvent.submit(input.closest('form'));
+
+  fireEvent.doubleClick(screen.getByText('buy mlk'));
+  const editInput = screen.getByRole('textbox', { name: /edit task/i });
+  fireEvent.change(editInput, { target: { value: 'buy milk' } });
+  fireEvent.blur(editInput);
+  expect(screen.getByText('buy milk')).toBeInTheDocument();
+});
+
+test('does not save on blur after Escape cancels editing', () => {
+  render(<App />);
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: 'buy milk' } });
+  fireEvent.submit(input.closest('form'));
+
+  fireEvent.doubleClick(screen.getByText('buy milk'));
+  const editInput = screen.getByRole('textbox', { name: /edit task/i });
+  fireEvent.change(editInput, { target: { value: 'discard me' } });
+  fireEvent.keyDown(editInput, { key: 'Escape' });
+  fireEvent.blur(editInput);
+  expect(screen.getByText('buy milk')).toBeInTheDocument();
+  expect(screen.queryByText('discard me')).not.toBeInTheDocument();
+});
+
 test('selects the todo text when entering edit mode', () => {
   render(<App />);
   const input = screen.getByPlaceholderText(/Add a new task/i);
@@ -459,6 +487,29 @@ test('shows a search-specific empty state when no todos match', () => {
 
   expect(screen.getByRole('status')).toHaveTextContent('No tasks match your search.');
   expect(screen.getByText('1 of 1 remaining')).toBeInTheDocument();
+});
+
+test('shows how many todos match the search', () => {
+  window.localStorage.clear();
+  render(<App />);
+
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  ['buy milk', 'buy eggs', 'walk the dog'].forEach((task) => {
+    fireEvent.change(input, { target: { value: task } });
+    fireEvent.submit(input.closest('form'));
+  });
+
+  const searchInput = screen.getByRole('searchbox', { name: 'Search tasks' });
+
+  expect(screen.queryByText(/tasks match/)).not.toBeInTheDocument();
+
+  fireEvent.change(searchInput, { target: { value: 'buy' } });
+
+  expect(screen.getByText('2 of 3 tasks match')).toBeInTheDocument();
+
+  fireEvent.change(searchInput, { target: { value: '' } });
+
+  expect(screen.queryByText(/tasks match/)).not.toBeInTheDocument();
 });
 
 
@@ -909,4 +960,84 @@ test("disables Export when there are no todos", () => {
   fireEvent.submit(input.closest("form"));
 
   expect(exportButton).toBeEnabled();
+});
+
+test("deletes the focused todo with d and restores it with Undo", () => {
+  window.localStorage.clear();
+  render(<App />);
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+
+  ["First task", "Second task"].forEach((text) => {
+    fireEvent.change(input, { target: { value: text } });
+    fireEvent.submit(input.closest("form"));
+  });
+
+  const first = screen.getByText("First task").closest("li");
+  const second = screen.getByText("Second task").closest("li");
+
+  first.focus();
+  fireEvent.keyDown(first, { key: "d", repeat: true });
+  fireEvent.keyDown(first, { key: "d", ctrlKey: true });
+  fireEvent.keyDown(screen.getByLabelText("Delete First task"), { key: "d" });
+  expect(screen.getByText("First task")).toBeInTheDocument();
+
+  fireEvent.keyDown(first, { key: "d" });
+  expect(screen.queryByText("First task")).not.toBeInTheDocument();
+  expect(second).toHaveFocus();
+
+  fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+  expect(
+    screen.getAllByRole("listitem").map((item) => item.querySelector("span").textContent),
+  ).toEqual(["First task", "Second task"]);
+
+  fireEvent.keyDown(second, { key: "d" });
+  fireEvent.keyDown(screen.getByText("First task").closest("li"), { key: "d" });
+  expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  expect(input).toHaveFocus();
+});
+
+test("shows how many todos Export will write in its tooltip", () => {
+  window.localStorage.clear();
+  render(<App />);
+
+  const exportButton = screen.getByRole("button", { name: "Export" });
+  expect(exportButton).toHaveAttribute("title", "Export 0 todos");
+
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: "First task" } });
+  fireEvent.submit(input.closest("form"));
+  expect(exportButton).toHaveAttribute("title", "Export 1 todo");
+
+  fireEvent.change(input, { target: { value: "Second task" } });
+  fireEvent.submit(input.closest("form"));
+  fireEvent.change(input, { target: { value: "Third task" } });
+  fireEvent.submit(input.closest("form"));
+  expect(exportButton).toHaveAttribute("title", "Export 3 todos");
+});
+
+test("shows the empty-list message only when there are no todos at all", () => {
+  window.localStorage.clear();
+  render(<App />);
+
+  expect(screen.getByText("No tasks yet. Add one above.")).toBeInTheDocument();
+
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: "buy milk" } });
+  fireEvent.submit(input.closest("form"));
+  expect(screen.queryByText("No tasks yet. Add one above.")).not.toBeInTheDocument();
+
+  // Hidden by search: the search message shows instead, not the empty one.
+  fireEvent.change(screen.getByRole("searchbox", { name: "Search tasks" }), {
+    target: { value: "coffee" },
+  });
+  expect(screen.queryByText("No tasks yet. Add one above.")).not.toBeInTheDocument();
+  expect(screen.getByText("No tasks match your search.")).toBeInTheDocument();
+
+  // Hidden by filter: same, the filter message shows instead.
+  fireEvent.change(screen.getByRole("searchbox", { name: "Search tasks" }), {
+    target: { value: "" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Completed" }));
+  expect(screen.queryByText("No tasks yet. Add one above.")).not.toBeInTheDocument();
+  expect(screen.getByText("No completed tasks.")).toBeInTheDocument();
 });
