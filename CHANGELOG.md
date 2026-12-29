@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- The search box shows how many todos match (#81, #83)
+- Pressing `d` on a focused task deletes it (#79, #80)
+
+### Fixed
+
+- An edited todo is saved when the edit box loses focus (#76, #77)
+
 ### Changed
 
 - Documented that CI and local development use Node 20 from `.nvmrc` (see #75 for pinning the runner)
