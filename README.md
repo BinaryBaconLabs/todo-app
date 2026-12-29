@@ -35,17 +35,20 @@ npm start
 
 ## Development
 
-Node 20 is what CI uses; with nvm, `nvm use` picks it up from `.nvmrc`. `npm install` then
-`npm start` for the dev server, `npm test` for the test suite. Use `npm ci` instead of
-`npm install` when you want exactly what `package-lock.json` pins, which is what CI does.
+The Node.js major version is pinned in `.nvmrc` (currently Node 20). Run `nvm use` to select
+that version locally. The CI Build workflow reads the same file through `actions/setup-node`,
+so local development and CI use the same Node.js major. Run `npm ci` to install the exact
+versions from `package-lock.json`, then `npm start` for the dev server or
+`npm test -- --watchAll=false` for the test suite.
 
 ## CI and deploys
 
-- `CI Build` runs on every push and pull request to `main` and uploads `build/` together with
-  `scripts/deploy.sh` as an artifact.
-- `Post Build Deploy` picks that artifact up on the self-hosted runner and runs the deploy script
-  against staging.
-- `PR Security Check` runs the tests on pull requests and comments a summary back on the PR.
+- `CI Build` runs on every push and pull request to `main`, installs dependencies with
+  `npm ci`, builds the app with the Node.js version from `.nvmrc`, and uploads `build/`
+  together with `scripts/deploy.sh` as an artifact.
+- `Post Build Deploy` downloads and deploys that exact artifact on the self-hosted runner;
+  it does not run a second build, so staging uses the same Node.js-built output as CI.
+- `PR Security Check` scans pull requests and comments a summary back on the PR.
 - The release steps, the internal registry and the secrets a deploy needs are in
   [docs/DEPLOY.md](docs/DEPLOY.md).
 - How the build, the runner and the registries fit together is drawn in
