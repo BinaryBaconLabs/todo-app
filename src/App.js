@@ -735,6 +735,12 @@ function App() {
         ))}
       </ul>
 
+      {todos.length === 0 && (
+        <p className="empty" role="status">
+          No tasks yet. Add one above.
+        </p>
+      )}
+
       {todos.length > 0 && filteredTodos.length === 0 && (
         <p className="empty" role="status">
           {query.trim()
@@ -821,12 +827,6 @@ function App() {
       {importMessage && (
         <p className="import-status" role="status">
           {importMessage}
-        </p>
-      )}
-
-      {todos.length === 0 && (
-        <p className="empty" role="status">
-          No tasks yet. Add one above!
         </p>
       )}
 

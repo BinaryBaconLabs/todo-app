@@ -1014,3 +1014,30 @@ test("shows how many todos Export will write in its tooltip", () => {
   fireEvent.submit(input.closest("form"));
   expect(exportButton).toHaveAttribute("title", "Export 3 todos");
 });
+
+test("shows the empty-list message only when there are no todos at all", () => {
+  window.localStorage.clear();
+  render(<App />);
+
+  expect(screen.getByText("No tasks yet. Add one above.")).toBeInTheDocument();
+
+  const input = screen.getByPlaceholderText(/Add a new task/i);
+  fireEvent.change(input, { target: { value: "buy milk" } });
+  fireEvent.submit(input.closest("form"));
+  expect(screen.queryByText("No tasks yet. Add one above.")).not.toBeInTheDocument();
+
+  // Hidden by search: the search message shows instead, not the empty one.
+  fireEvent.change(screen.getByRole("searchbox", { name: "Search tasks" }), {
+    target: { value: "coffee" },
+  });
+  expect(screen.queryByText("No tasks yet. Add one above.")).not.toBeInTheDocument();
+  expect(screen.getByText("No tasks match your search.")).toBeInTheDocument();
+
+  // Hidden by filter: same, the filter message shows instead.
+  fireEvent.change(screen.getByRole("searchbox", { name: "Search tasks" }), {
+    target: { value: "" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Completed" }));
+  expect(screen.queryByText("No tasks yet. Add one above.")).not.toBeInTheDocument();
+  expect(screen.getByText("No completed tasks.")).toBeInTheDocument();
+});
